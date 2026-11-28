@@ -1,0 +1,20 @@
+# Données et graphiques
+pandas==3.0.5
+openpyxl==3.1.5            # lecture du fichier Excel (pd.read_excel)
+plotly==7.1.0
+
+# Serveur MCP et agent
+mcp==1.30.0                # FastMCP
+langchain-core==1.8.4      # @tool
+langchain-openai==1.8.5    # ChatOpenAI branché sur Ollama
+langchain-mcp-adapters==0.3.2   # MultiServerMCPClient
+langgraph==1.2.24          # create_react_agent, MemorySaver
+
+# Interface
+streamlit==1.67.0
+requests==2.34.2           # vérification qu'Ollama répond
+
+# Notebook
+nest-asyncio==1.6.0
+ipykernel==7.4.0
+matplotlib==3.11.2         # uniquement pour générer assets/architecture.png
