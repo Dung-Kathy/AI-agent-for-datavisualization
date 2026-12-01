@@ -70,18 +70,33 @@ if "historique" not in st.session_state:
 
 onglet_chat, onglet_graph = st.tabs(["💬 Assistant", "📊 Vue d'ensemble"])
 
+
+def afficher_echange(question, reponse, etapes):
+    """Affiche une question, la réponse de l'agent, le dashboard (si make_dashboard a été appelé)
+    et les étapes de l'agent. Utilisée pour l'historique ET pour la nouvelle réponse."""
+    st.markdown(f"**Vous :** {question}")
+    st.markdown(f"**Assistant :** {reponse}")
+
+    # Si l'agent a appelé make_dashboard, on affiche le dashboard avec les mêmes arguments
+    for e in etapes:
+        if e["tool"] == "make_dashboard":
+            annee = int(e["args"].get("annee", 2011))
+            n = int(e["args"].get("n", 10))
+            st.plotly_chart(creer_figure(annee, n), width="stretch")
+
+    if etapes:
+        with st.expander(f"Étapes de l'agent ({len(etapes)} tool(s) appelé(s))"):   # S8 étape 3B : st.expander
+            for e in etapes:
+                st.markdown(f"**{e['tool']}** — arguments : `{e['args']}`")
+                st.text(e["resultat"])
+    st.divider()
+
+
 # ============================ Onglet 1 : le chat ============================
 with onglet_chat:
-    # Historique de la conversation
+    # Historique de la conversation (avec les dashboards déjà générés)
     for question, reponse, etapes in st.session_state.historique:
-        st.markdown(f"**Vous :** {question}")
-        st.markdown(f"**Assistant :** {reponse}")
-        if etapes:
-            with st.expander(f"Étapes de l'agent ({len(etapes)} tool(s) appelé(s))"):   # S8 étape 3B : st.expander
-                for e in etapes:
-                    st.markdown(f"**{e['tool']}** — arguments : `{e['args']}`")
-                    st.text(e["resultat"])
-        st.divider()
+        afficher_echange(question, reponse, etapes)
 
     # Zone de question (S8 étape 3B : st.text_input + st.button)
     question = st.text_input("Votre question :", placeholder="Quels sont les 5 pays qui émettent le plus de CO2 en 2011 ?")
@@ -91,15 +106,7 @@ with onglet_chat:
                 # asyncio.run : lance la fonction asynchrone run_agent et attend son résultat
                 reponse, etapes = asyncio.run(run_agent(question, thread_id="streamlit"))
                 st.session_state.historique.append((question, reponse, etapes))
-                st.markdown(f"**Vous :** {question}")
-                st.markdown(f"**Assistant :** {reponse}")
-
-                # Si l'agent a appelé make_dashboard, on affiche le dashboard avec les mêmes arguments
-                for e in etapes:
-                    if e["tool"] == "make_dashboard":
-                        annee = int(e["args"].get("annee", 2011))
-                        n = int(e["args"].get("n", 10))
-                        st.plotly_chart(creer_figure(annee, n), width="stretch")
+                afficher_echange(question, reponse, etapes)    # réponse + dashboard + étapes
             except Exception as erreur:
                 # Message d'erreur clair (S8 étape 3B : st.error)
                 st.error("L'agent n'a pas pu répondre. Vérifiez qu'Ollama tourne (`ollama serve`) "
