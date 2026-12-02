@@ -55,9 +55,13 @@ Avant la première utilisation, exécuter le notebook `notebooks/01_exploration.
 
 ## 5. Lancement
 
+Depuis la racine du projet, avec Ollama déjà lancé (`ollama serve`) :
+
 ```bash
 python -m streamlit run app.py
 ```
+
+L'application s'ouvre sur http://localhost:8501. La barre latérale indique si Ollama et le serveur MCP sont disponibles.
 
 ## 6. Exemples de questions testées
 
